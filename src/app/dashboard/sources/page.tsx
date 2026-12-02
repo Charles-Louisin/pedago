@@ -160,7 +160,7 @@ export default function SourcesPage() {
       <PageHeader
         eyebrow="Bibliothèque"
         title="Sources officielles"
-        description="Dépose les programmes officiels et les guides. Un programme marqué « Vérifiée » est analysé tout seul : classes, matières, unités et leçons arrivent « à valider » dans le Référentiel et alimentent tout le tableau de bord. Un guide ou une fiche modèle donne la méthode de préparation."
+        description="Programmes officiels, guides et fiches modèles."
         actions={
           <div className="flex flex-wrap gap-2">
             <BubbleButton tone="ink" onClick={() => setPanel(panel === "upload" ? null : "upload")}><Upload size={16} /> Déposer un PDF</BubbleButton>
@@ -197,9 +197,6 @@ export default function SourcesPage() {
 
       {panel === "research" && (
         <form onSubmit={(e) => { e.preventDefault(); research.mutate(); }} className="card mb-5 grid gap-4 p-6 sm:grid-cols-2 rise-in">
-          <p className="text-[13.5px] text-muted sm:col-span-2">
-            L’IA cherche sur le web les programmes, guides, calendriers et listes de manuels officiels. Seuls les liens des sites officiels en liste blanche sont gardés, et chacun arrive « à vérifier ».
-          </p>
           <Select label="Sous-système" value={search.subsystem} onChange={(e) => setSearch({ ...search, subsystem: e.target.value })}>
             <option value="francophone">Francophone</option>
             <option value="anglophone">Anglophone</option>
@@ -225,7 +222,7 @@ export default function SourcesPage() {
       {isLoading ? (
         <Skeleton className="h-72" />
       ) : !items.length ? (
-        <Empty title={filter === "todo" ? "Rien à traiter" : "Aucune source"}>Dépose un programme officiel du MINEDUB ou lance une recherche pour commencer.</Empty>
+        <Empty title={filter === "todo" ? "Rien à traiter" : "Aucune source"}>Dépose un programme officiel.</Empty>
       ) : (
         <ul className="card divide-y divide-[var(--line)]">
           {items.map((s) => (
@@ -313,10 +310,10 @@ function Analysis({ s, onWatch }: { s: Source; onWatch: () => void }) {
         <span>{e.subjects?.length ?? 0} matière{(e.subjects?.length ?? 0) > 1 ? "s" : ""}</span>
         <span>{e.units ?? 0} unité{(e.units ?? 0) > 1 ? "s" : ""}</span>
         <span>{e.lessons ?? 0} leçon{(e.lessons ?? 0) > 1 ? "s" : ""}</span>
-        {e.containsMethod && <span className="text-muted">canevas de fiche repéré : méthode envoyée en analyse</span>}
+        {e.containsMethod && <span className="text-muted">canevas de fiche repéré</span>}
         <Link href={`/dashboard/referentiel?sourceId=${s._id}`} className="ml-auto inline-flex items-center gap-1.5 font-semibold text-ink hover:underline"><GitBranch size={14} /> Voir et valider dans le Référentiel</Link>
         {e.warnings?.length ? <p className="w-full text-[12.5px] text-muted">À vérifier : {e.warnings.join(" · ")}</p> : null}
       </div>
     );
-  return s.status !== "rejected" ? <p className="mt-3 text-[12.5px] text-muted">Pas encore analysé : marque le document « Vérifiée » ou lance « Analyser le programme ».</p> : null;
+  return s.status !== "rejected" ? <p className="mt-3 text-[12.5px] text-muted">Pas encore analysé.</p> : null;
 }

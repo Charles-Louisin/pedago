@@ -75,7 +75,7 @@ function ResourcesInner() {
 
   return (
     <>
-      <PageHeader eyebrow="Bibliothèque" title="Relecture & ressources" description="Aucune ressource n'est visible par les enseignants sans validation humaine puis publication." />
+      <PageHeader eyebrow="Bibliothèque" title="Relecture & ressources" />
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Segmented
           value={status}
@@ -128,7 +128,7 @@ function ResourcesInner() {
       {isLoading ? (
         <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : !all.length ? (
-        <Empty title="Rien ici pour le moment">Lance une construction depuis « Construire ma bibliothèque » ou change de filtre.</Empty>
+        <Empty title="Rien ici pour le moment">Change de filtre ou construis ta bibliothèque.</Empty>
       ) : (
         <ul className="card divide-y divide-[var(--line)] overflow-hidden">
           {all.map((r, i) => (

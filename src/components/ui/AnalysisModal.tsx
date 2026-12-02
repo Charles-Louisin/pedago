@@ -192,7 +192,7 @@ export function AnalysisModal({ sourceId, onClose, onRetry }: { sourceId: string
                     ))}
                   </AnimatePresence>
                 </div>
-                {p.identified.containsMethod && <p className="mt-2 text-[12px] text-muted">Canevas de fiche repéré : il sera analysé comme méthode de préparation.</p>}
+                {p.identified.containsMethod && <p className="mt-2 text-[12px] text-muted">Canevas de fiche repéré.</p>}
               </>
             ) : (
               <p className="mt-2 text-[13px] text-muted">{p?.status === "failed" ? "—" : "En cours d'identification…"}</p>

@@ -61,6 +61,7 @@ export default function ResourceReview({ params }: { params: Promise<{ id: strin
   const [view, setView] = useState<"pdf" | "content">("pdf");
   const [version, setVersion] = useState<number | null>(null);
   const [seenPdf, setSeenPdf] = useState<number | null>(null);
+  const [part, setPart] = useState<"fiche" | "evaluation" | "corrige" | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["resource", id], queryFn: () => api<Detail>(`admin/resources/${id}`) });
 
   const transition = useMutation({
@@ -89,7 +90,15 @@ export default function ResourceReview({ params }: { params: Promise<{ id: strin
   const c = r.content;
   const issues = r.aiReview?.issues ?? [];
   const shown = version ?? r.contentVersion;
-  const pdfUrl = `/api/proxy/admin/resources/${id}/pdf?version=${shown}`;
+  const hasEval = (c.assessment?.length ?? 0) > 0 || (r.type === "assessment" && (c.exercises?.length ?? 0) > 0);
+  const hasKey = hasEval || (r.type !== "assessment" && (c.exercises ?? []).some((e) => e.answer?.trim()));
+  const parts = [
+    ...(r.type !== "assessment" ? [{ value: "fiche" as const, label: "Fiche" }] : []),
+    ...(hasEval ? [{ value: "evaluation" as const, label: "Épreuve" }] : []),
+    ...(hasKey ? [{ value: "corrige" as const, label: "Corrigé" }] : []),
+  ];
+  const shownPart = part && parts.some((x) => x.value === part) ? part : parts[0]?.value ?? "fiche";
+  const pdfUrl = `/api/proxy/admin/resources/${id}/pdf?version=${shown}&part=${shownPart}`;
   // Approuver / publier : seulement après avoir affiché le PDF de la version en cours.
   const pdfChecked = seenPdf === r.contentVersion;
   const gate = pdfChecked ? undefined : "Affiche le PDF de la version en cours avant de valider";
@@ -109,6 +118,7 @@ export default function ResourceReview({ params }: { params: Promise<{ id: strin
         <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <Segmented value={view} onChange={setView} options={[{ value: "pdf", label: "PDF (tel que publié)" }, { value: "content", label: "Contenu détaillé" }]} />
+          {view === "pdf" && parts.length > 1 && <Segmented value={shownPart} onChange={setPart} options={parts} />}
           {view === "pdf" && data.versions.length > 1 && (
             <Select aria-label="Version" value={String(shown)} onChange={(e) => setVersion(Number(e.target.value))} className="w-44">
               {[r.contentVersion, ...data.versions.map((v) => v.contentVersion).filter((v) => v !== r.contentVersion)].map((v) => (

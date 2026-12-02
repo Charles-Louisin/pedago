@@ -13,7 +13,7 @@ export default function CalendarPage() {
   const { data, isLoading } = useQuery({ queryKey: ["calendars"], queryFn: () => api<Cal[]>("admin/calendars") });
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Calendrier scolaire" description="Utilisé par le moteur de planification pour sauter congés, vacances et examens. Version par année scolaire." />
+      <PageHeader eyebrow="Administration" title="Calendrier scolaire" description="Congés, vacances et examens." />
       {isLoading ? <Skeleton className="h-80" /> : data?.map((c) => (
         <section key={c.schoolYear} className="card mb-5 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -75,7 +75,7 @@ export default function Methodes() {
       <PageHeader
         eyebrow="Bibliothèque"
         title="Méthodes de préparation"
-        description="La démarche officielle relevée dans tes guides pédagogiques et fiches modèles. Relis-la, corrige-la si besoin, puis valide-la : la génération des fiches la suit (rubriques, intitulés, étapes, règles)."
+        description="Relis et valide chaque méthode."
       />
       <div className="mb-3 flex items-center justify-between gap-3">
         <Segmented
@@ -318,7 +318,6 @@ function MethodDetail({
             <BubbleButton tone="ink" disabled={save.isPending}>{save.isPending ? "Enregistrement…" : "Enregistrer"}</BubbleButton>
             <BubbleButton type="button" onClick={() => setEdit(false)}>Annuler</BubbleButton>
           </div>
-          {m.status === "validated" && <p className="text-[12.5px] text-muted">Corriger une méthode validée la repasse « à valider » : la génération attend ta nouvelle validation.</p>}
         </form>
       )}
     </div>

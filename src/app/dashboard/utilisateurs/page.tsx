@@ -31,7 +31,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Utilisateurs" description="Tout nouveau compte est un utilisateur (enseignant). Toi seul nommes un administrateur : il relit, valide et publie les contenus, pilote l’IA et le tableau de bord." />
+      <PageHeader eyebrow="Administration" title="Utilisateurs" />
 
       {isLoading ? (
         <Skeleton className="h-80" />

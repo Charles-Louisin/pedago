@@ -111,7 +111,7 @@ function Referentiel() {
       <PageHeader
         eyebrow="Bibliothèque"
         title="Référentiel"
-        description="Ce que l'analyse de tes programmes (Sources) a extrait : classes, matières, unités et leçons, dans l'ordre du document. Valide-les ici : seules les leçons validées alimentent la bibliothèque et l'app."
+        description="Leçons extraites des programmes, à valider."
       />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <Select label="Document" value={sourceId} onChange={(e) => { setSourceId(e.target.value); setClassLevel(""); setSubjectCode(""); }} className="w-80">

@@ -25,7 +25,7 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader eyebrow="Vue d'ensemble" title="Bonjour" description="L'état de la bibliothèque, des relectures et de la production IA." />
+      <PageHeader eyebrow="Vue d'ensemble" title="Bonjour" />
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <section className="card relative flex flex-col items-start gap-6 overflow-hidden p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-7 rise-in">
@@ -67,8 +67,8 @@ export default function Overview() {
           [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[118px]" />)
         ) : (
           <>
-            <Stat label="Ressources publiées" value={data.resources.PUBLISHED ?? 0} hint="visibles par les enseignants" accent="var(--green)" />
-            <Stat label="À relire" value={toReview} hint="validation humaine requise" accent={toReview ? "var(--sun)" : undefined} />
+            <Stat label="Ressources publiées" value={data.resources.PUBLISHED ?? 0} accent="var(--green)" />
+            <Stat label="À relire" value={toReview} accent={toReview ? "var(--sun)" : undefined} />
             <Stat label="Leçons du référentiel" value={(data.nodes.validated ?? 0) + (data.nodes.extracted ?? 0)} hint={`${data.nodes.extracted ?? 0} à valider`} />
             <Stat label="Enseignants" value={data.teachers} hint={`${data.sources} source(s) officielle(s)`} />
           </>

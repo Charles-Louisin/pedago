@@ -76,7 +76,7 @@ export default function BuildLibrary() {
 
   return (
     <>
-      <PageHeader eyebrow="Production" title="Construire ma bibliothèque" description="Choisis une classe : l’analyse prépare toutes les matières d’un coup. Rien n’est dépensé avant le lancement, rien n’est publié sans ta relecture." />
+      <PageHeader eyebrow="Production" title="Construire ma bibliothèque" description="Choisis une classe." />
 
       {/* Formulaire court : sous-système, classe, source, année de référence. */}
       <section className="card mb-5 p-5 sm:p-6">

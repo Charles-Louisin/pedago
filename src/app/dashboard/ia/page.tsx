@@ -74,7 +74,7 @@ export default function AiTasks() {
       <PageHeader
         eyebrow="Production"
         title="Suivi des tâches IA"
-        description="Tout ce que l'IA fait pour le tableau de bord : analyse des programmes et des méthodes, rédaction des ressources. Rien n'est publié sans ta validation."
+        description="Analyses et rédactions en cours."
       />
 
       <section className="card mb-5 flex flex-wrap items-center gap-6 p-6">
@@ -101,7 +101,7 @@ export default function AiTasks() {
           {jobs.isLoading ? (
             <Skeleton className="h-64" />
           ) : !items.length ? (
-            <Empty title="Aucune tâche">Marque un programme « Vérifiée » dans Sources pour lancer son analyse.</Empty>
+            <Empty title="Aucune tâche">Aucune tâche en cours.</Empty>
           ) : (
             <ul className="card divide-y divide-[var(--line)]">
               {items.map((j) => (
