@@ -70,12 +70,26 @@ function ResourcesInner() {
     qc.invalidateQueries({ queryKey: ["resources"] });
     const ok = ids.length - fails.length;
     if (ok) toast.success(`${label} : ${ok} ressource(s)`);
-    if (fails.length) toast.error(`${fails.length} refus : ${fails.slice(0, 3).join(" · ")}${fails.length > 3 ? "…" : ""}`, { duration: 9000 });
+    if (fails.length) {
+      // Fiches jamais ouvertes : la relecture en série les montre une par une.
+      const unread = fails.filter((f) => f.includes("Affiche le PDF")).length;
+      toast.error(unread === fails.length ? `${unread} fiche(s) pas encore relue(s) : utilise « Relire en série ».` : `${fails.length} refus : ${fails.slice(0, 3).join(" · ")}${fails.length > 3 ? "…" : ""}`, { duration: 9000 });
+    }
   }
 
   return (
     <>
-      <PageHeader eyebrow="Bibliothèque" title="Relecture & ressources" />
+      <PageHeader
+        eyebrow="Bibliothèque"
+        title="Relecture & ressources"
+        actions={
+          status === "HUMAN_REVIEW" && (data?.total ?? 0) > 0 ? (
+            <Link href={`/dashboard/ressources/relecture?${new URLSearchParams({ ...(classLevel ? { classLevel } : {}), ...(subjectCode ? { subjectCode } : {}) })}`}>
+              <BubbleButton tone="green">Relire en série</BubbleButton>
+            </Link>
+          ) : undefined
+        }
+      />
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Segmented
           value={status}
@@ -114,7 +128,6 @@ function ResourcesInner() {
             <input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(all.map((r) => r._id)))} className="h-4 w-4 accent-[var(--accent)]" />
             {picked.size ? `${picked.size} sélectionnée(s)` : "Tout sélectionner"}
           </label>
-          <span className="hidden text-[12px] text-faint md:inline">Chaque PDF doit avoir été ouvert avant d’approuver ou de publier.</span>
           <div className="ml-auto flex flex-wrap gap-2">
             {actions.map((a) => (
               <BubbleButton key={a.to} size="sm" tone={a.tone} disabled={!picked.size || busy} onClick={() => batch(a.to, a.label)}>
