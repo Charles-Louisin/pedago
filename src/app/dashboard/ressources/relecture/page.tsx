@@ -10,7 +10,9 @@ import { api, classLabel, TYPE_LABELS } from "@/lib/api";
 import { BubbleButton } from "@/components/ui/Bubble";
 import { Empty, PageHeader, PdfFrame, Segmented, Skeleton } from "@/components/ui/kit";
 
-type Issue = { severity: string; area: string; message: string };
+type Issue = { severity: string; area: string; message: string; item?: number };
+type Item = { prompt: string; answer: string; [k: string]: unknown };
+type Detail = { resource: { _id: string; contentVersion: number; content: { exercises: Item[]; assessment: Item[]; [k: string]: unknown } }; checks: Issue[] };
 type Row = { _id: string; title: string; type: string; classLevel: string; subjectCode: string; contentVersion: number; aiReview?: { score?: number; issues?: Issue[] } };
 type Part = "fiche" | "evaluation" | "corrige";
 
@@ -47,7 +49,31 @@ function SeriesInner() {
   const loading = isLoading;
 
   const current = queue[0];
+  // Fiche complète et contrôles bloquants de la version en cours (corrigeables ici).
+  const detail = useQuery({ queryKey: ["series-detail", current?._id], enabled: !!current, queryFn: () => api<Detail>(`admin/resources/${current!._id}`) });
+  const version = detail.data?.resource.contentVersion ?? current?.contentVersion;
+  const blocking = (detail.data?.checks ?? []).filter((c) => c.severity === "error");
+  const [fixes, setFixes] = useState<Record<number, string>>({});
+  async function saveFixes() {
+    const d = detail.data;
+    if (!d || busy) return;
+    const items = [...d.resource.content.exercises, ...d.resource.content.assessment].map((it, i) => (i in fixes ? { ...it, answer: fixes[i] } : it));
+    const nEx = d.resource.content.exercises.length;
+    setBusy(true);
+    try {
+      await api(`admin/resources/${d.resource._id}`, { method: "PUT", body: { content: { ...d.resource.content, exercises: items.slice(0, nEx), assessment: items.slice(nEx) } } });
+      setFixes({});
+      setSeen(null);
+      await detail.refetch();
+      toast.success("Corrigé enregistré : relis le PDF puis valide");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const next = (skip = false) => {
+    setFixes({});
     setSeen(null);
     setPart("fiche");
     setComment("");
@@ -97,7 +123,7 @@ function SeriesInner() {
   });
 
   const issues = useMemo(() => (current?.aiReview?.issues ?? []).slice().sort((a, b) => (a.severity === "error" ? -1 : 1) - (b.severity === "error" ? -1 : 1)), [current]);
-  const pdfUrl = current ? `/api/proxy/admin/resources/${current._id}/pdf?version=${current.contentVersion}&part=${part}` : "";
+  const pdfUrl = current ? `/api/proxy/admin/resources/${current._id}/pdf?version=${version}&part=${part}` : "";
   const back = `/dashboard/ressources?status=HUMAN_REVIEW${classLevel ? `&classLevel=${classLevel}` : ""}${subjectCode ? `&subjectCode=${subjectCode}` : ""}`;
   const scope = [classLevel && classLabel(classLevel), subjectCode].filter(Boolean).join(" · ");
 
@@ -145,6 +171,34 @@ function SeriesInner() {
                   </li>
                 ))}
               </ul>
+            )}
+            {blocking.some((b) => b.item !== undefined) && detail.data && (
+              <div className="space-y-3 rounded-xl bg-[var(--red-soft)] p-3">
+                <p className="text-[13px] font-semibold text-[var(--red)]">À corriger avant de valider</p>
+                {[...new Set(blocking.filter((b) => b.item !== undefined).map((b) => b.item!))].map((i) => {
+                  const all = [...detail.data!.resource.content.exercises, ...detail.data!.resource.content.assessment];
+                  const nEx = detail.data!.resource.content.exercises.length;
+                  const it = all[i];
+                  if (!it) return null;
+                  return (
+                    <label key={i} className="block space-y-1 text-[13px]">
+                      <span className="block font-medium text-ink">{i < nEx ? `Exercice ${i + 1}` : `Évaluation ${i - nEx + 1}`} — {it.prompt}</span>
+                      {blocking.filter((b) => b.item === i).map((b, k) => (
+                        <span key={k} className="block text-[12px] text-[var(--red)]">{b.message}</span>
+                      ))}
+                      <textarea
+                        value={fixes[i] ?? it.answer}
+                        onChange={(e) => setFixes((f) => ({ ...f, [i]: e.target.value }))}
+                        rows={2}
+                        className="w-full rounded-lg bg-[var(--surface)] px-2.5 py-1.5 text-[13px] shadow-[0_0_0_1px_var(--line)] outline-none"
+                      />
+                    </label>
+                  );
+                })}
+                <BubbleButton size="sm" tone="green" disabled={busy || !Object.keys(fixes).length} onClick={saveFixes}>
+                  Enregistrer le corrigé
+                </BubbleButton>
+              </div>
             )}
             <textarea
               value={comment}
